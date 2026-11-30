@@ -53,7 +53,15 @@
   * 4.12. Phân cụm K-Means cho 24 Khung giờ và Giảm chiều dữ liệu bằng PCA ..... Trang 16
   * 4.13. Phân chia tập dữ liệu và Chuẩn hóa Zero Data Leakage ............................ Trang 16
 * **5. EXPERIMENTS (THỰC NGHIỆM & ĐÁNH GIÁ)** ........................................... Trang 17 – 23
-* **6. CONCLUSION & 7. REFERENCES** ................................................................ Trang 24 – 25
+  * 5.1. Thí nghiệm 1: Minh chứng tác động của Tiền xử lý & Kiểm chứng Capping ...... Trang 17
+  * 5.2. Thí nghiệm 2: 5-Fold CV & GridSearchCV trên 9 cấu hình Hồi quy ............... Trang 18
+  * 5.3. Thí nghiệm 3: Phân lớp nhu cầu Cao / Thấp và Đánh giá ROC-AUC .............. Trang 20
+  * 5.4. Thực tế vs. Dự đoán và Tầm quan trọng Đặc trưng (XGBoost) ...................... Trang 21
+  * 5.5. Thảo luận về Hạn chế của Dữ liệu và Mô hình .............................................. Trang 23
+* **6. CONCLUSION (KẾT LUẬN VÀ HƯỚNG MỞ RỘNG)** ...................................... Trang 24
+  * 6.1. Tóm tắt kết quả đạt được ............................................................................... Trang 24
+  * 6.2. Hướng nghiên cứu và Mở rộng trong tương lai ............................................. Trang 24
+* **7. REFERENCES (TÀI LIỆU THAM KHẢO)** .......................................................... Trang 25
 
 ---
 
@@ -128,7 +136,7 @@ Mục tiêu của quá trình huấn luyện là tìm kiếm một hàm ánh x�
 $$\min_{f \in \mathcal{H}} \mathcal{R}(f) = \mathbb{E}_{(x, y) \sim P}[ \mathcal{L}(y, f(x)) ] \approx \frac{1}{N} \sum_{i=1}^N \mathcal{L}(y_i, f(x_i))$$
 
 ### 2.4. Lý giải việc áp dụng Classical Machine Learning thay cho Deep Learning (Hộp đen)
-Một xu hướng sai lầm phổ biến hiện nay là lạm dụng các mạng nơ-ron sâu phức tạp (như CNN, LSTM nhiều tầng) đưa thẳng dữ liệu thô vào huấn luyện dạng "hộp đen" (Black-box). Trong khuôn khổ môn học và thực tiễn kỹ thuật công nghiệp, nhóm em lựa chọn **Học máy cổ điển (Classical ML)** vì 3 lý do sống còn:
+Một xu hướng sai lầm phổ biến hiện nay là lạm dụng các mạng nơ-ron sâu phức tạp (như CNN, LSTM nhiều tầng) đưa thẳng dữ liệu thô vào huấn luyện dạng "hộp đen" (Black-box). Trong khuôn khổ môn học và thực tiễn kỹ thuật công nghiệp, nhóm em lựa chọn **Học máy cổ điển (Classical ML)** vì 3 lý do cốt lõi:
 1. **Bản chất của Dữ liệu dạng Bảng (Tabular Data):** Các công trình khoa học uy tín gần đây (như Grinsztajn et al., 2022) đã chứng minh trên dữ liệu dạng bảng với kích thước vừa phải ($\approx 1.7 \times 10^4$ dòng), các mô hình cây quyết định (Random Forest, XGBoost) và hồi quy điều chuẩn vượt trội hơn mạng nơ-ron sâu cả về độ chính xác lẫn tính ổn định.
 2. **Khả năng giải thích (Interpretability & Explainability):** Trong quản lý giao thông đô thị, nhà quản lý không chỉ cần con số dự đoán mà bắt buộc phải hiểu **tại sao** (nguyên nhân nhiệt độ, độ ẩm hay giờ cao điểm ảnh hưởng thế nào đến trọng số mô hình). Các mô hình như OLS, Ridge, Decision Tree cho phép phân tích rõ ràng hệ số đóng góp của từng yếu tố, điều mà mạng Deep Learning hộp đen không thể đáp ứng.
 3. **Quy trình 7 bước chuẩn mực:** Tập trung vào kỹ thuật làm sạch dữ liệu, xử lý ngoại lai, phân tích đa cộng tuyến và tạo đặc trưng chu kỳ mang lại giá trị tri thức thực nghiệm cao hơn nhiều so với việc chỉ gọi các thư viện mạng nơ-ron một cách thụ động.
@@ -186,10 +194,9 @@ $$\min_{\beta} \mathcal{J}(\beta) = \frac{1}{2N} \sum_{i=1}^N (y_i - x_i^T \beta
 ### 3.3. Họ mô hình Tuyến tính: Linear Regression và Logistic Regression
 
 #### 1. Mô hình Hồi quy tuyến tính (Linear Regression) và Nghiệm OLS
-Mô hình tuyến tính giả định hàm mục tiêu có dạng:
-$$\hat{y} = f(x) = \beta_0 + \sum_{j=1}^d \beta_j x_j = X \beta$$
-
-Phương pháp Bình phương tối thiểu thông thường (Ordinary Least Squares - OLS) tối thiểu hóa hàm tổng bình phương sai số:
+- **Trường hợp đơn biến (Simple Linear Regression):** Với $\hat{y}_i = \beta_0 + \beta_1 x_i$, cực tiểu hóa tổng bình phương sai số $\sum_{i=1}^N (y_i - \beta_0 - \beta_1 x_i)^2$ cho nghiệm giải tích:
+  $$\hat{\beta}_1 = \frac{\sum_{i=1}^N (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^N (x_i - \bar{x})^2}, \quad \hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$$
+- **Trường hợp đa biến tổng quát (Multiple Linear Regression):** Mô hình tuyến tính có dạng $\hat{y} = f(x) = \beta_0 + \sum_{j=1}^d \beta_j x_j = X \beta$. Phương pháp Bình phương tối thiểu thông thường (Ordinary Least Squares - OLS) tối thiểu hóa hàm tổng bình phương sai số:
 $$\text{RSS}(\beta) = \|Y - X \beta\|_2^2 = (Y - X \beta)^T (Y - X \beta) = Y^T Y - 2 \beta^T X^T Y + \beta^T X^T X \beta$$
 
 Lấy đạo hàm bậc nhất theo véc-tơ $\beta$ và cho bằng $0$:
@@ -245,11 +252,11 @@ Giả định "ngây thơ" cốt lõi là các đặc trưng $X_j$ độc lập 
 
 #### 1. Cây quyết định CART (Classification and Regression Trees)
 CART phân chia không gian đặc trưng đệ quy thành các siêu hình hộp chữ nhật đồng nhất thông qua tiêu chí tối ưu:
-- **Hồi quy (Regression Tree):** Chọn điểm chia cắt $(j, s)$ trên biến $j$ tại ngưỡng $s$ sao cho giảm thiểu tối đa phương sai hay độ lệch chuẩn (Standard Deviation Reduction - SDR):
-  $$\min_{j, s} \left[ \sum_{x_i \in R_1(j, s)} (y_i - \bar{y}_{R_1})^2 + \sum_{x_i \in R_2(j, s)} (y_i - \bar{y}_{R_2})^2 \right]$$
-- **Phân loại (Classification Tree):** Đo lường độ vẩn đục bằng chỉ số Gini Impurity hoặc Entropy:
+- **Hồi quy (Regression Tree):** Chọn điểm chia cắt $(j, s)$ trên biến $j$ tại ngưỡng $s$ sao cho giảm thiểu tối đa tổng bình phương sai số (tương ứng cực đại hóa mức giảm độ lệch chuẩn - **Standard Deviation Reduction, SDR**):
+  $$\min_{j, s} \left[ \sum_{x_i \in R_1(j, s)} (y_i - \bar{y}_{R_1})^2 + \sum_{x_i \in R_2(j, s)} (y_i - \bar{y}_{R_2})^2 \right], \quad \text{SDR}(D, A) = \text{SD}(D) - \sum_{v} \frac{|D_v|}{|D|} \text{SD}(D_v)$$
+- **Phân loại (Classification Tree):** Đo lường độ vẩn đục bằng chỉ số **Gini Impurity** hoặc **Entropy**, từ đó chọn nhánh tối đa hóa Độ lợi thông tin (**Information Gain - IG**) hoặc Tỷ số độ lợi (**Gain Ratio - GR**):
   $$\text{Gini}(D) = 1 - \sum_{k=1}^C p_k^2; \quad \text{Entropy}(D) = -\sum_{k=1}^C p_k \log_2(p_k)$$
-  Nhánh được chọn tối đa hóa Độ lợi thông tin (Information Gain - IG) hoặc Tỷ số độ lợi (Gain Ratio - GR).
+  $$\text{IG}(D, A) = \text{Entropy}(D) - \sum_{v} \frac{|D_v|}{|D|} \text{Entropy}(D_v); \quad \text{GR}(D, A) = \frac{\text{IG}(D, A)}{-\sum_{v} \frac{|D_v|}{|D|} \log_2 \frac{|D_v|}{|D|}}$$
 
 #### 2. Đối chiếu hai trường phái Học kết hợp: Bagging vs Boosting
 
@@ -449,8 +456,8 @@ Hệ số $r$ nhận giá trị trong đoạn $[-1, +1]$. Dấu của $r$ thể 
 
 #### 2. Phân tích chi tiết từng yếu tố thời tiết
 
-1. **Hình thái thời tiết (`weathersit` - Hình 4.5a):** Biểu đồ Boxplot cho thấy sự suy giảm bậc thang rất rõ rệt khi điều kiện thời tiết xấu đi. Những ngày nắng ráo đạt trung bình **204.9 xe/giờ**, cao gấp **1.84 lần** so với ngày mưa nhỏ tuyết nhẹ (**111.6 xe/giờ**). Trường hợp thời tiết cấp 4 cực đoan rất hiếm (chỉ có 3 giờ trong suốt 2 năm) với lượng thuê rơi xuống đáy 74.3 xe/giờ. Điều này cho thấy `weathersit` chứa tín hiệu phân lớp phi tuyến rất mạnh mẽ, cần được mã hóa One-Hot ở bước tiền xử lý.
-2. **Nhiệt độ (`temp` - Hình 4.5b):** Hệ số Pearson $\mathbf{r = +0.40}$ với đường hồi quy dốc lên khẳng định mối quan hệ tương quan thuận chiều rõ nét. Khi nhiệt độ rét buốt ($temp < 0.2$, xấp xỉ $< 0^\circ\text{C}$), toàn bộ các điểm quan sát đều bẹp dí dưới đáy (dưới 200 xe). Khi nhiệt độ ấm dần lên mốc lý tưởng $15 - 25^\circ\text{C}$ ($temp \in [0.5, 0.7]$), lượng thuê bùng nổ vọt đỉnh sát 1,000 xe/giờ. Đây là biến liên tục có sức mạnh dự báo cao nhất trong nhóm thời tiết.
+1. **Hình thái thời tiết (`weathersit` - Hình 4.5a):** Biểu đồ Boxplot cho thấy sự suy giảm bậc thang rất rõ rệt khi điều kiện thời tiết xấu đi. Những ngày nắng ráo đạt trung bình **204.9 xe/giờ**, cao gấp **1.84 lần** so với ngày mưa nhỏ tuyết nhẹ (**111.6 xe/giờ**). Trường hợp thời tiết cấp 4 cực đoan rất hiếm (chỉ có 3 giờ trong suốt 2 năm) với lượng thuê trung bình giảm xuống mức thấp nhất 74.3 xe/giờ. Điều này cho thấy `weathersit` chứa tín hiệu phân tách phi tuyến rõ ràng, cần được mã hóa One-Hot ở bước tiền xử lý.
+2. **Nhiệt độ (`temp` - Hình 4.5b):** Hệ số Pearson $\mathbf{r = +0.40}$ với đường hồi quy dốc lên khẳng định mối quan hệ tương quan thuận chiều rõ nét. Khi nhiệt độ rét buốt ($temp < 0.2$, xấp xỉ $< 0^\circ\text{C}$), các điểm quan sát đều duy trì ở mức thấp (hầu hết dưới 200 xe/giờ). Khi nhiệt độ ấm dần lên mốc thuận lợi $15 - 25^\circ\text{C}$ ($temp \in [0.5, 0.7]$), lượng thuê tăng mạnh lên vùng đỉnh gần 1,000 xe/giờ. Đây là biến liên tục có sức mạnh dự báo cao nhất trong nhóm thời tiết.
 3. **Độ ẩm (`hum` - Hình 4.5c):** Hệ số Pearson $\mathbf{r = -0.32}$ thể hiện tương quan nghịch chiều. Khi độ ẩm vượt ngưỡng $80\%$ ($hum > 0.8$), không khí ẩm ướt khó chịu hoặc có mưa phùn làm người dân hạn chế tối đa việc sử dụng xe đạp.
 4. **Tốc độ gió (`windspeed` - Hình 4.5d):** Hệ số Pearson $r = +0.09$ khá nhỏ, chứng tỏ trong dải gió bình thường ($< 25\text{ km/h}$), gió không cản trở nhiều đến quyết định thuê xe. Tuy nhiên, khi gió giật mạnh ($windspeed > 0.5$, tức $> 33.5\text{ km/h}$), số lượng giờ thuê cao giảm hẳn do yếu tố an toàn.
 
@@ -464,11 +471,11 @@ Hệ số $r$ nhận giá trị trong đoạn $[-1, +1]$. Dấu của $r$ thể 
 *Hình 4.6: Heatmap tương tác giữa Giờ trong ngày (`hr`) và Loại thời tiết (`weathersit`) cho thấy lượng xe thuê trung bình tại mỗi khung giờ dưới từng điều kiện thời tiết khác nhau.*
 
 Hình 4.6 tiết lộ hiệu ứng kép quan trọng: **thời tiết khuếch đại hoặc suy giảm đỉnh giờ cao điểm** một cách có cấu trúc rõ ràng:
-- Vào giờ cao điểm sáng (08h) và chiều (17h – 18h) dưới điều kiện thời tiết thuận lợi (`weathersit=1`), lượng xe trung bình đạt **443.6 xe/giờ**. Khi thời tiết xấu (`weathersit=3` – Mưa nhỏ), con số này sụt giảm xuống chỉ còn **256.5 xe/giờ** — tức **giảm 42.2%** ngay trong cùng một khung giờ.
-- Các ô tối nhất (màu đỏ đậm) trên Heatmap tập trung hoàn toàn ở cột `weathersit=1`, cột `weathersit=1`, giờ 17h-18h, xác nhận đây là điều kiện tối ưu cho nhu cầu thuê xe.
-- Nhu cầu ban đêm (0h – 5h) gần như bằng 0 bất kể thời tiết thế nào, chứng tỏ yếu tố thời gian đêm triệt tiêu hoàn toàn tác động của thời tiết.
+- Vào nhóm giờ cao điểm sáng (08h) và chiều (17h – 18h) dưới điều kiện thời tiết thuận lợi (`weathersit=1`), lượng xe trung bình đạt **443.6 xe/giờ**. Khi thời tiết xấu (`weathersit=3` – Mưa nhỏ / Tuyết nhẹ), con số này sụt giảm xuống chỉ còn **256.5 xe/giờ** — tức **giảm 42.2%** ngay trong cùng khung giờ.
+- Các ô đậm màu nhất trên Heatmap tập trung ở cột `weathersit=1` tại khung 17h – 18h (458 – 500 xe/giờ), xác nhận đây là điều kiện thuận lợi nhất cho nhu cầu thuê xe.
+- Nhu cầu ban đêm (0h – 5h) duy trì ở mức rất thấp bất kể thời tiết thế nào, cho thấy nhịp sinh hoạt ban đêm chi phối mạnh hơn tác động của thời tiết.
 
-**Hàm ý cho kỹ thuật đặc trưng:** Hiệu ứng kép này xác nhận tính cần thiết của đặc trưng tương tác `is_rush_hour` × `weathersit` sẽ được tạo ra ở giai đoạn tiền xử lý tiếp theo để cung cấp tín hiệu tổng hợp đủ mạnh cho các mô hình học máy cổ điển.
+**Hàm ý cho mô hình hóa:** Hiệu ứng tương tác phi tuyến này cho thấy cần đưa đồng thời nhóm đặc trưng khung giờ (`hr`, `hr_sin`, `hr_cos`, `is_rush_hour`, `hour_cluster`) và hình thái thời tiết (`weathersit` mã hóa One-Hot) vào tập đặc trưng, đồng thời lý giải vì sao các mô hình phi tuyến và cây quyết định (CART, Random Forest, XGBoost, SVR) nắm bắt quy luật tương tác này hiệu quả hơn các mô hình tuyến tính cộng tính.
 
 ---
 
@@ -681,15 +688,15 @@ Capping gần như không thay đổi kết quả của Linear Regression và Ad
 
 | STT | Mô hình | Tham số tối ưu | CV-RMSE | MAE | RMSE | MBE | $R^2$ | Thời gian (s) |
 |:---:|:--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | Simple Linear Regression | `feature: hr_sin` | 166.60 | 123.20 | 160.77 | +4.92 | 0.1837 | 14.67 |
-| 2 | Multiple Linear Regression | Toàn bộ 24 đặc trưng | 92.90 | 68.16 | 89.96 | +3.22 | 0.7444 | 9.24 |
-| 3 | Ridge Regression (L2) | `alpha = 10.0` | 92.90 | 68.15 | 89.97 | +3.22 | 0.7444 | 0.30 |
-| 4 | Lasso Regression (L1) | `alpha = 0.01` | 92.90 | 68.15 | 89.96 | +3.22 | 0.7444 | 0.68 |
-| 5 | kNN Regressor | `k=5, weights='distance'` | 58.52 | 37.41 | 54.81 | +1.66 | 0.9051 | 3.22 |
-| 6 | SVR (Kernel RBF) | `C=15, gamma=0.05` | 55.89 | 33.25 | 51.98 | -3.87 | 0.9147 | 123.27 |
-| 7 | CART Decision Tree | `max_depth=20, min_split=10` | 55.32 | 30.24 | 49.67 | +1.62 | 0.9221 | 0.97 |
-| 8 | Random Forest (Bagging) | `n_est=150, max_depth=20` | 43.59 | 24.07 | 39.99 | +1.80 | 0.9495 | 43.45 |
-| **9** | **XGBoost (Boosting)** | **`n_est=150, max_depth=7, lr=0.1`** | **40.29** | **23.25** | **38.27** | **+1.02** | **0.9538** | **9.29** |
+| 1 | Simple Linear Regression | `feature: hr_sin` | 166.60 | 123.20 | 160.77 | +4.92 | 0.1837 | 2.82 |
+| 2 | Multiple Linear Regression | Toàn bộ 24 đặc trưng | 92.90 | 68.16 | 89.96 | +3.22 | 0.7444 | 1.84 |
+| 3 | Ridge Regression (L2) | `alpha = 10.0` | 92.90 | 68.15 | 89.97 | +3.22 | 0.7444 | 1.92 |
+| 4 | Lasso Regression (L1) | `alpha = 0.01` | 92.90 | 68.15 | 89.96 | +3.22 | 0.7444 | 0.42 |
+| 5 | kNN Regressor | `k=5, weights='distance'` | 58.52 | 37.41 | 54.81 | +1.66 | 0.9051 | 1.58 |
+| 6 | SVR (Kernel RBF) | `C=15, gamma=0.05` | 55.89 | 33.25 | 51.98 | -3.87 | 0.9147 | 21.63 |
+| 7 | CART Decision Tree | `max_depth=20, min_split=10` | 55.32 | 30.24 | 49.67 | +1.62 | 0.9221 | 0.33 |
+| 8 | Random Forest (Bagging) | `n_est=150, max_depth=20` | 43.59 | 24.07 | 39.99 | +1.80 | 0.9495 | 7.60 |
+| **9** | **XGBoost (Boosting)** | **`n_est=150, max_depth=7, lr=0.1`** | **40.29** | **23.25** | **38.27** | **+1.02** | **0.9538** | **1.66** |
 
 *Ghi chú: thời gian là tổng thời gian GridSearchCV (gồm cả 5-Fold CV) trong một lần chạy, phụ thuộc cấu hình máy; hai dòng hồi quy tuyến tính không có lưới tham số nhưng thời gian cao hơn Ridge/Lasso do chi phí khởi tạo xử lý song song.*
 
@@ -697,7 +704,7 @@ Capping gần như không thay đổi kết quả của Linear Regression và Ad
 
 1. **Khả năng giải thích (Interpretability):** Hồi quy tuyến tính (OLS, Ridge, Lasso) có khả năng giải thích cao nhất — từ hệ số hồi quy $\hat{\beta}$ có thể suy ra trực tiếp mức độ ảnh hưởng của từng đặc trưng. Tuy nhiên, năng lực dự đoán chỉ đạt $R^2 \approx 0.744$. Validation Curve cho thấy điều chuẩn L2/L1 **không cải thiện đáng kể** vì số mẫu ($\approx 13,900$) lớn hơn rất nhiều so với số đặc trưng (24): giới hạn của nhóm tuyến tính nằm ở **bias** (không biểu diễn được quan hệ phi tuyến), không phải variance.
 
-2. **Thời gian tính toán (Computational Efficiency):** Ridge, Lasso, CART huấn luyện gần như tức thì (dưới 1 giây). **XGBoost** vừa đạt hiệu năng dự đoán tốt nhất vừa chỉ mất khoảng 10 giây cho toàn bộ lưới tham số, nhanh hơn nhiều so với SVR (khoảng 2 phút mà $R^2 = 0.9147$, thấp hơn) và Random Forest (dưới 1 phút, $R^2 = 0.9495$, đứng thứ hai).
+2. **Thời gian tính toán (Computational Efficiency):** Ridge, Lasso, CART huấn luyện gần như tức thì (dưới 1 giây). **XGBoost** vừa đạt hiệu năng dự đoán tốt nhất vừa chỉ mất 1.66 giây cho toàn bộ lưới tham số, nhanh hơn nhiều so với SVR (21.63 giây mà $R^2 = 0.9147$, thấp hơn) và Random Forest (7.60 giây, $R^2 = 0.9495$, đứng thứ hai).
 
 3. **Sức mạnh dự đoán (Predictive Power):** Có sự phân hóa rõ giữa 3 nhóm: (i) **Nhóm Tuyến tính** ($R^2 \in [0.18, 0.74]$), (ii) **Nhóm Phi tuyến đơn lẻ** – kNN, SVR, CART ($R^2 \in [0.90, 0.92]$), và (iii) **Nhóm Kết hợp Cây (Ensemble)** ($R^2 \approx 0.95$). XGBoost giảm $57.5\%$ RMSE so với hồi quy tuyến tính đa biến. Khoảng cách hơn 20 điểm phần trăm $R^2$ giữa nhóm Tuyến tính và Ensemble cho thấy quan hệ giữa thời tiết, thời gian và nhu cầu thuê xe mang bản chất **phi tuyến** mà các đặc trưng $\sin/\cos$, `is_rush_hour` chưa đủ để tuyến tính hóa hoàn toàn. Sai số CV và sai số Test của các mô hình khá gần nhau, cho thấy kết quả ổn định.
 
@@ -715,10 +722,10 @@ Capping gần như không thay đổi kết quả của Linear Regression và Ad
 
 | Mô hình | Accuracy | Precision | Recall | F1-Score | ROC-AUC | Thời gian (s) |
 |:--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Logistic Regression | 90.51% | 89.54% | 91.22% | 0.9037 | 0.9655 | 0.08 |
-| Gaussian Naïve Bayes | 85.87% | 85.73% | 85.28% | 0.8550 | 0.9135 | 0.01 |
-| **SVC (Kernel RBF)** | **94.36%** | **94.54%** | **93.88%** | **0.9421** | **0.9874** | 13.20 |
-| CART Decision Tree | 92.17% | 90.93% | 93.29% | 0.9209 | 0.9677 | 0.05 |
+| Logistic Regression | 90.51% | 89.54% | 91.22% | 0.9037 | 0.9655 | 0.01 |
+| Gaussian Naïve Bayes | 85.87% | 85.73% | 85.28% | 0.8550 | 0.9135 | 0.00 |
+| **SVC (Kernel RBF)** | **94.36%** | **94.54%** | **93.88%** | **0.9421** | **0.9874** | 5.37 |
+| CART Decision Tree | 92.17% | 90.93% | 93.29% | 0.9209 | 0.9677 | 0.03 |
 
 ![ROC-AUC và Confusion Matrix](../output/step3_models_03_classification_roc.png)
 *Hình 5.3: (a) Đường cong ROC của 4 mô hình phân lớp — SVC có diện tích lớn nhất ($AUC = 0.9874$). (b) Ma trận nhầm lẫn (Confusion Matrix) 2×2 của từng mô hình — SVC phân loại sai 196/3,476 mẫu (khoảng 92 dương tính giả và 104 âm tính giả).*
@@ -787,13 +794,13 @@ Mặc dù kết quả thực nghiệm đạt mức $R^2 = 0.9538$ (XGBoost) rấ
 
 Nhóm em đề xuất các hướng phát triển sau nhằm nâng cao hơn nữa độ chính xác và tính ứng dụng thực tiễn của mô hình:
 
-1. **Mô hình chuỗi thời gian có bộ nhớ dài hạn (RNN / LSTM):** Dữ liệu thuê xe là chuỗi thời gian có tính phụ thuộc bậc cao (High-order Temporal Dependency) — nhu cầu tại giờ thứ $t$ có tương quan mạnh với nhu cầu tại $t-1$, $t-24$ (cùng giờ hôm qua) và $t-168$ (cùng giờ tuần trước). Mạng **LSTM (Long Short-Term Memory)** hoặc **GRU (Gated Recurrent Unit)** được thiết kế đặc biệt để học các phụ thuộc dài hạn này mà các mô hình Học máy cổ điển xử lý kém hơn.
+1. **Đánh giá theo trục thời gian (`TimeSeriesSplit`) và tích hợp dữ liệu dự báo thời tiết:** Mở rộng thiết kế thực nghiệm bằng cách chia dữ liệu theo thứ tự thời gian (huấn luyện trên giai đoạn quá khứ, kiểm tra trên giai đoạn tương lai kế tiếp, kết hợp kiểm định chéo `TimeSeriesSplit`), đồng thời thử nghiệm đầu vào bằng bản tin dự báo khí tượng thay vì chỉ số đo thực tế để phản ánh sát nhất điều kiện vận hành thực tiễn.
 
-2. **Tích hợp dữ liệu bổ sung (Data Enrichment):** Bổ sung thêm các nguồn dữ liệu: (i) Dữ liệu sự kiện đặc biệt (concerts, sports events, public holidays from calendar API), (ii) Dữ liệu giao thông thời gian thực (traffic density, accident logs), (iii) Dữ liệu vị trí trạm (station capacity, nearby POIs) để tăng độ phong phú tín hiệu đầu vào.
+2. **Mô hình chuỗi thời gian có bộ nhớ dài hạn (RNN / LSTM):** Dữ liệu thuê xe là chuỗi thời gian có tính phụ thuộc bậc cao (High-order Temporal Dependency) — nhu cầu tại giờ thứ $t$ có tương quan mạnh với nhu cầu tại $t-1$, $t-24$ (cùng giờ hôm qua) và $t-168$ (cùng giờ tuần trước). Mạng **LSTM (Long Short-Term Memory)** hoặc **GRU (Gated Recurrent Unit)** hoặc bổ sung các biến trễ (lag features) có thể khai thác trực tiếp chuỗi phụ thuộc này.
 
-3. **Mở rộng địa lý và Transfer Learning:** Áp dụng các kỹ thuật chuyển giao học (Transfer Learning) để thích ứng mô hình đã huấn luyện trên dữ liệu Washington D.C. sang các thành phố khác với chi phí dữ liệu và tính toán thấp hơn, đặc biệt phù hợp với các thành phố đô thị Việt Nam đang xây dựng hệ thống xe đạp công cộng.
+3. **Làm giàu dữ liệu ngoại sinh (Data Enrichment):** Bổ sung thêm các nguồn thông tin thực tế: (i) lịch sự kiện văn hóa, thể thao và kỳ nghỉ địa phương, (ii) mật độ giao thông công cộng thời gian thực, (iii) quy mô sức chứa từng trạm và mật độ điểm đến lân cận (POI) để dự báo chi tiết đến cấp độ từng trạm đón trả xe.
 
-4. **Học tăng cường trực tuyến (Online Reinforcement Learning):** Triển khai mô hình Online Learning kết hợp cơ chế Phản hồi thời gian thực (Real-time Feedback) từ hệ thống cảm biến trạm, cho phép mô hình tự cập nhật trọng số khi phát hiện độ chệch phân phối (Distribution Shift) so với dữ liệu huấn luyện.
+4. **Mở rộng địa lý và Học trực tuyến (Transfer & Online Learning):** Thử nghiệm chuyển giao mô hình sang dữ liệu của các đô thị đang triển khai xe đạp công cộng tại Việt Nam, kết hợp cơ chế tái huấn luyện định kỳ hoặc học trực tuyến (Online Learning) để thích ứng với biến động nhu cầu dài hạn (Distribution Shift).
 
 ---
 

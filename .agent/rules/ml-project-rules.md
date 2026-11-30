@@ -99,7 +99,7 @@ ml-bike-sharing/
   - `output/step1_eda_03_time_trends.png`: Fever chart theo tháng/năm & Line/Area chart theo 24h phân tách `workingday` (0 vs 1).
   - `output/step1_eda_04_scatter_heatmap.png`: Scatter plot (`temp` vs `atemp`) và Correlation Heatmap chỉ ra đa cộng tuyến (`0.99`) và rò rỉ dữ liệu (`casual`, `registered`).
   - `output/step1_eda_05_weather_impact.png`: Hình ghép 2x2 phân tích tác động của 4 yếu tố thời tiết (`weathersit`, `temp`, `hum`, `windspeed`) lên `cnt`.
-  - `output/step1_eda_06_time_weather_heatmap.png`: Heatmap giờ trong ngày (`hr`) × loại thời tiết (`weathersit`) theo lượng xe thuê trung bình. *(Hoàn thành; ảnh đã có trong `output/`. Một số ô code vẽ biểu đồ trong notebook chưa lưu output – nên Run All và lưu lại để làm bằng chứng.)*
+  - `output/step1_eda_06_time_weather_heatmap.png`: Heatmap giờ trong ngày (`hr`) × loại thời tiết (`weathersit`) theo lượng xe thuê trung bình. *(Hoàn thành; toàn bộ 17 ô code trong `step1_eda.ipynb` đã Run All và lưu đầy đủ output.)*
 - [x] **Bước 14 [BÁO CÁO (Trang 11–13)]:** Viết phần đầu Mục 4 (Proposed), chèn bảng kiểm tra lỗi (`hum == 0`) và 6 biểu đồ EDA để phân tích 3 khía cạnh: (1) Phân phối & ngoại lai theo mùa – nêu rõ ngoại lai IQR là nhu cầu thực tế, không phải lỗi; (2) Quy luật biến động theo thời gian; (3) Tác động của thời tiết, tương tác `hr × weathersit` và đa cộng tuyến `temp`–`atemp`. *(Hoàn thành, đã chỉnh câu chữ.)*
 
 ### Giai đoạn 4: Làm sạch, Kỹ thuật đặc trưng và Chuẩn hóa chống rò rỉ (Mục 4. Proposed phần 2 - Trang 14–16)
