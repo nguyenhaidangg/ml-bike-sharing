@@ -688,15 +688,15 @@ Capping gần như không thay đổi kết quả của Linear Regression và Ad
 
 | STT | Mô hình | Tham số tối ưu | CV-RMSE | MAE | RMSE | MBE | $R^2$ | Thời gian (s) |
 |:---:|:--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | Simple Linear Regression | `feature: hr_sin` | 166.60 | 123.20 | 160.77 | -4.92 | 0.1837 | 6.80 |
-| 2 | Multiple Linear Regression | Toàn bộ 24 đặc trưng | 92.90 | 68.16 | 89.96 | -3.22 | 0.7444 | 4.56 |
-| 3 | Ridge Regression (L2) | `alpha = 10.0` | 92.90 | 68.15 | 89.97 | -3.22 | 0.7444 | 0.28 |
-| 4 | Lasso Regression (L1) | `alpha = 0.01` | 92.90 | 68.15 | 89.96 | -3.22 | 0.7444 | 0.78 |
-| 5 | kNN Regressor | `k=5, weights='distance'` | 58.52 | 37.41 | 54.81 | -1.66 | 0.9051 | 2.44 |
-| 6 | SVR (Kernel RBF) | `C=15, gamma=0.05` | 55.89 | 33.25 | 51.98 | +3.87 | 0.9147 | 169.99 |
-| 7 | CART Decision Tree | `max_depth=20, min_split=10` | 55.32 | 30.24 | 49.67 | -1.62 | 0.9221 | 1.93 |
-| 8 | Random Forest (Bagging) | `n_est=150, max_depth=20` | 43.59 | 24.07 | 39.99 | -1.80 | 0.9495 | 53.79 |
-| **9** | **XGBoost (Boosting)** | **`n_est=150, max_depth=7, lr=0.1`** | **40.29** | **23.25** | **38.27** | **-1.02** | **0.9538** | **9.76** |
+| 1 | Simple Linear Regression | `feature: hr_sin` | 166.60 | 123.20 | 160.77 | -4.92 | 0.1837 | 4.64 |
+| 2 | Multiple Linear Regression | Toàn bộ 24 đặc trưng | 92.90 | 68.16 | 89.96 | -3.22 | 0.7444 | 2.56 |
+| 3 | Ridge Regression (L2) | `alpha = 10.0` | 92.90 | 68.15 | 89.97 | -3.22 | 0.7444 | 0.23 |
+| 4 | Lasso Regression (L1) | `alpha = 0.01` | 92.90 | 68.15 | 89.96 | -3.22 | 0.7444 | 0.68 |
+| 5 | kNN Regressor | `k=5, weights='distance'` | 58.52 | 37.41 | 54.81 | -1.66 | 0.9051 | 2.09 |
+| 6 | SVR (Kernel RBF) | `C=15, gamma=0.05` | 55.89 | 33.25 | 51.98 | +3.87 | 0.9147 | 126.44 |
+| 7 | CART Decision Tree | `max_depth=20, min_split=10` | 55.32 | 30.24 | 49.67 | -1.62 | 0.9221 | 0.95 |
+| 8 | Random Forest (Bagging) | `n_est=150, max_depth=20` | 43.59 | 24.07 | 39.99 | -1.80 | 0.9495 | 41.53 |
+| **9** | **XGBoost (Boosting)** | **`n_est=150, max_depth=7, lr=0.1`** | **40.29** | **23.25** | **38.27** | **-1.02** | **0.9538** | **8.83** |
 
 *Ghi chú: thời gian là tổng thời gian GridSearchCV (gồm cả 5-Fold CV) trong một lần chạy, phụ thuộc cấu hình máy; hai dòng hồi quy tuyến tính không có lưới tham số nhưng thời gian cao hơn Ridge/Lasso do chi phí khởi tạo xử lý song song.*
 
@@ -704,7 +704,7 @@ Capping gần như không thay đổi kết quả của Linear Regression và Ad
 
 1. **Khả năng giải thích (Interpretability):** Hồi quy tuyến tính (OLS, Ridge, Lasso) có khả năng giải thích cao nhất — từ hệ số hồi quy $\hat{\beta}$ có thể suy ra trực tiếp mức độ ảnh hưởng của từng đặc trưng. Tuy nhiên, năng lực dự đoán chỉ đạt $R^2 \approx 0.744$. Validation Curve cho thấy điều chuẩn L2/L1 **không cải thiện đáng kể** vì số mẫu ($\approx 13,900$) lớn hơn rất nhiều so với số đặc trưng (24): giới hạn của nhóm tuyến tính nằm ở **bias** (không biểu diễn được quan hệ phi tuyến), không phải variance.
 
-2. **Thời gian tính toán (Computational Efficiency):** Ridge, Lasso và CART huấn luyện rất nhanh (dưới 2 giây). **XGBoost** vừa đạt hiệu năng dự đoán tốt nhất vừa chỉ mất 9.76 giây cho toàn bộ lưới tham số, nhanh hơn nhiều so với SVR (169.99 giây mà $R^2 = 0.9147$, thấp hơn) và Random Forest (53.79 giây, $R^2 = 0.9495$, đứng thứ hai).
+2. **Thời gian tính toán (Computational Efficiency):** Ridge, Lasso và CART huấn luyện rất nhanh (dưới 2 giây). **XGBoost** vừa đạt hiệu năng dự đoán tốt nhất vừa chỉ mất 8.83 giây cho toàn bộ lưới tham số, nhanh hơn nhiều so với SVR (126.44 giây mà $R^2 = 0.9147$, thấp hơn) và Random Forest (41.53 giây, $R^2 = 0.9495$, đứng thứ hai).
 
 3. **Sức mạnh dự đoán (Predictive Power):** Có sự phân hóa rõ giữa 3 nhóm: (i) **Nhóm Tuyến tính** ($R^2 \in [0.18, 0.74]$), (ii) **Nhóm Phi tuyến đơn lẻ** – kNN, SVR, CART ($R^2 \in [0.90, 0.92]$), và (iii) **Nhóm Kết hợp Cây (Ensemble)** ($R^2 \approx 0.95$). XGBoost giảm $57.5\%$ RMSE so với hồi quy tuyến tính đa biến. Khoảng cách hơn 20 điểm phần trăm $R^2$ giữa nhóm Tuyến tính và Ensemble cho thấy quan hệ giữa thời tiết, thời gian và nhu cầu thuê xe mang bản chất **phi tuyến** mà các đặc trưng $\sin/\cos$, `is_rush_hour` chưa đủ để tuyến tính hóa hoàn toàn. Sai số CV và sai số Test của các mô hình khá gần nhau, cho thấy kết quả ổn định.
 
