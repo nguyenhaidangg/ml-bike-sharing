@@ -80,7 +80,7 @@
 * **MSE:** Mean Squared Error (Sai số bình phương trung bình)
 * **RMSE:** Root Mean Squared Error (Căn bậc hai sai số bình phương trung bình)
 * **MAE:** Mean Absolute Error (Sai số tuyệt đối trung bình)
-* **MBE:** Mean Bias Error (Sai số độ lệch trung bình)
+* **MBE:** Mean Bias Error (Sai số độ lệch trung bình), $MBE = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)$; giá trị âm nghĩa là dự đoán cao hơn thực tế
 * **AUC:** Area Under the Curve (Diện tích dưới đường cong ROC)
 
 ---
@@ -180,7 +180,7 @@ $$\mathbb{E}[\text{MSE}] = \underbrace{(f(x) - \mathbb{E}[\hat{f}(x)])^2}_{\math
 #### 2. Kỹ thuật Điều chuẩn (Regularization): Ridge ($L_2$) và Lasso ($L_1$)
 Để kiểm soát sự đánh đổi Bias-Variance và triệt tiêu Overfitting, kỹ thuật Regularization bổ sung một số hạng phạt độ phức tạp (Penalty term) vào hàm mất mát bình phương:
 
-$$\min_{\beta} \mathcal{J}(\beta) = \frac{1}{2N} \sum_{i=1}^N (y_i - x_i^T \beta)^2 + \lambda \cdot \Omega(\beta)$$
+$$\min_{\beta} \mathcal{J}(\beta) = \sum_{i=1}^N (y_i - x_i^T \beta)^2 + \lambda \cdot \Omega(\beta)$$
 
 - **Hồi quy Ridge ($L_2$ Regularization):** Số hạng phạt là chuẩn bậc hai $\Omega(\beta) = \|\beta\|_2^2 = \sum_{j=1}^d \beta_j^2$.
   - Công thức nghiệm giải tích dạng đóng:
@@ -213,10 +213,10 @@ $$p = P(Y = 1 | X) = \sigma(z) = \frac{1}{1 + e^{-z}} = \frac{1}{1 + e^{-X \beta
   $$\text{Odds} = \frac{p}{1 - p} \implies \text{Logit}(p) = \ln\left( \frac{p}{1 - p} \right) = X \beta$$
   Hàm Logit chính là phép biến đổi tuyến tính log-odds của xác suất thành công.
 - **Hàm mất mát Binary Cross-Entropy (Negative Log-Likelihood):**
-  $$\mathcal{J}(\beta) = -\frac{1}{N} \sum_{i=1}^N \left[ y_i \ln(p_i) + (1 - y_i) \ln(1 - p_i) \right]$$
+  $$\mathcal{J}(\beta) = -\sum_{i=1}^N \left[ y_i \ln(p_i) + (1 - y_i) \ln(1 - p_i) \right]$$
 - **Tối ưu hóa bằng phương pháp Newton-Raphson:** Do hàm mất mát lồi, nghiệm được tìm qua công thức lặp bậc hai:
   $$\beta^{(t+1)} = \beta^{(t)} - \left[ \nabla^2 \mathcal{J}(\beta^{(t)}) \right]^{-1} \nabla \mathcal{J}(\beta^{(t)})$$
-  Trong đó ma trận Hessian $\nabla^2 \mathcal{J}(\beta) = X^T W X$ với ma trận đường chéo trọng số $W_{ii} = p_i (1 - p_i)$.
+  Trong đó ma trận Hessian $\nabla^2 \mathcal{J}(\beta) = X^T W X$ với ma trận đường chéo trọng số $W_{ii} = p_i (1 - p_i)$. Trong thực nghiệm, nhóm em dùng `solver='newton-cholesky'` của `scikit-learn` (phương pháp Newton, hàm mất mát có thêm điều chuẩn $L_2$ mặc định).
 
 ---
 
@@ -655,7 +655,7 @@ Mục này trình bày toàn bộ ba thí nghiệm thực nghiệm được thi�
 
 **Nhận xét:**
 - Tiền xử lý và kỹ thuật đặc trưng cải thiện rõ rệt **mô hình tuyến tính** ($R^2$ $0.388 \to 0.744$) – vốn không tự học được quan hệ phi tuyến của giờ trong ngày – và **mạng nơ-ron MLP** ($RMSE$ $51.2 \to 40.7$, chủ yếu nhờ chuẩn hóa thang đo; MLP dừng ở 300 vòng lặp khi chưa hội tụ hoàn toàn).
-- **AdaBoost** chỉ cải thiện nhẹ và vẫn có sai lệch hệ thống lớn ($MBE \approx +60$ xe/giờ), cho thấy cấu hình mặc định đang **underfitting** chứ không phải học vẹt ngoại lai. **kNN** giảm nhẹ. Như vậy, tác dụng của tiền xử lý **phụ thuộc vào từng thuật toán**, không cải thiện đồng đều cho mọi mô hình.
+- **AdaBoost** chỉ cải thiện nhẹ và vẫn có sai lệch hệ thống lớn ($MBE \approx -60$ xe/giờ, tức dự đoán cao hơn thực tế), cho thấy cấu hình mặc định đang **underfitting** chứ không phải học vẹt ngoại lai. **kNN** giảm nhẹ. Như vậy, tác dụng của tiền xử lý **phụ thuộc vào từng thuật toán**, không cải thiện đồng đều cho mọi mô hình.
 - MLP đạt $R^2 = 0.948$ nhưng vẫn thấp hơn XGBoost ở Thí nghiệm 2 ($R^2 = 0.9538$), cho thấy với dữ liệu dạng bảng có quy luật tuần hoàn rõ ràng, mô hình cây kết hợp kỹ thuật đặc trưng tốt cạnh tranh tốt với mạng nơ-ron.
 
 **Kiểm chứng giả thuyết Capping ngoại lai:** nhóm em huấn luyện cùng mô hình trên `cnt` gốc và `cnt` đã Capping (ngưỡng IQR theo mùa học từ Train), luôn đánh giá trên `y_test` gốc.
@@ -666,7 +666,7 @@ Mục này trình bày toàn bộ ba thí nghiệm thực nghiệm được thi�
 | AdaBoost Regressor | 100.36 | 99.96 | 0.682 | 0.684 |
 | ANN (MLPRegressor 3 lớp) | **40.72** | 43.91 | **0.948** | 0.939 |
 
-Capping gần như không thay đổi kết quả của Linear Regression và AdaBoost, và làm **MLP kém đi** (mô hình bị "dạy" rằng nhu cầu không vượt quá ngưỡng trần nên dự đoán thấp hơn thực tế ở giờ cao điểm). Giả thuyết "ngoại lai làm mô hình học vẹt, cần cắt trần" **không được thực nghiệm ủng hộ**; nhóm em giữ `cnt` gốc cho các thí nghiệm tiếp theo.
+Capping gần như không thay đổi kết quả của Linear Regression và AdaBoost, và làm **MLP kém đi**. Giả thuyết "ngoại lai làm mô hình học vẹt, cần cắt trần" **không được thực nghiệm ủng hộ**; nhóm em giữ `cnt` gốc cho các thí nghiệm tiếp theo.
 
 ---
 
@@ -688,15 +688,15 @@ Capping gần như không thay đổi kết quả của Linear Regression và Ad
 
 | STT | Mô hình | Tham số tối ưu | CV-RMSE | MAE | RMSE | MBE | $R^2$ | Thời gian (s) |
 |:---:|:--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | Simple Linear Regression | `feature: hr_sin` | 166.60 | 123.20 | 160.77 | +4.92 | 0.1837 | 2.82 |
-| 2 | Multiple Linear Regression | Toàn bộ 24 đặc trưng | 92.90 | 68.16 | 89.96 | +3.22 | 0.7444 | 1.84 |
-| 3 | Ridge Regression (L2) | `alpha = 10.0` | 92.90 | 68.15 | 89.97 | +3.22 | 0.7444 | 1.92 |
-| 4 | Lasso Regression (L1) | `alpha = 0.01` | 92.90 | 68.15 | 89.96 | +3.22 | 0.7444 | 0.42 |
-| 5 | kNN Regressor | `k=5, weights='distance'` | 58.52 | 37.41 | 54.81 | +1.66 | 0.9051 | 1.58 |
-| 6 | SVR (Kernel RBF) | `C=15, gamma=0.05` | 55.89 | 33.25 | 51.98 | -3.87 | 0.9147 | 21.63 |
-| 7 | CART Decision Tree | `max_depth=20, min_split=10` | 55.32 | 30.24 | 49.67 | +1.62 | 0.9221 | 0.33 |
-| 8 | Random Forest (Bagging) | `n_est=150, max_depth=20` | 43.59 | 24.07 | 39.99 | +1.80 | 0.9495 | 7.60 |
-| **9** | **XGBoost (Boosting)** | **`n_est=150, max_depth=7, lr=0.1`** | **40.29** | **23.25** | **38.27** | **+1.02** | **0.9538** | **1.66** |
+| 1 | Simple Linear Regression | `feature: hr_sin` | 166.60 | 123.20 | 160.77 | -4.92 | 0.1837 | 6.80 |
+| 2 | Multiple Linear Regression | Toàn bộ 24 đặc trưng | 92.90 | 68.16 | 89.96 | -3.22 | 0.7444 | 4.56 |
+| 3 | Ridge Regression (L2) | `alpha = 10.0` | 92.90 | 68.15 | 89.97 | -3.22 | 0.7444 | 0.28 |
+| 4 | Lasso Regression (L1) | `alpha = 0.01` | 92.90 | 68.15 | 89.96 | -3.22 | 0.7444 | 0.78 |
+| 5 | kNN Regressor | `k=5, weights='distance'` | 58.52 | 37.41 | 54.81 | -1.66 | 0.9051 | 2.44 |
+| 6 | SVR (Kernel RBF) | `C=15, gamma=0.05` | 55.89 | 33.25 | 51.98 | +3.87 | 0.9147 | 169.99 |
+| 7 | CART Decision Tree | `max_depth=20, min_split=10` | 55.32 | 30.24 | 49.67 | -1.62 | 0.9221 | 1.93 |
+| 8 | Random Forest (Bagging) | `n_est=150, max_depth=20` | 43.59 | 24.07 | 39.99 | -1.80 | 0.9495 | 53.79 |
+| **9** | **XGBoost (Boosting)** | **`n_est=150, max_depth=7, lr=0.1`** | **40.29** | **23.25** | **38.27** | **-1.02** | **0.9538** | **9.76** |
 
 *Ghi chú: thời gian là tổng thời gian GridSearchCV (gồm cả 5-Fold CV) trong một lần chạy, phụ thuộc cấu hình máy; hai dòng hồi quy tuyến tính không có lưới tham số nhưng thời gian cao hơn Ridge/Lasso do chi phí khởi tạo xử lý song song.*
 
@@ -704,7 +704,7 @@ Capping gần như không thay đổi kết quả của Linear Regression và Ad
 
 1. **Khả năng giải thích (Interpretability):** Hồi quy tuyến tính (OLS, Ridge, Lasso) có khả năng giải thích cao nhất — từ hệ số hồi quy $\hat{\beta}$ có thể suy ra trực tiếp mức độ ảnh hưởng của từng đặc trưng. Tuy nhiên, năng lực dự đoán chỉ đạt $R^2 \approx 0.744$. Validation Curve cho thấy điều chuẩn L2/L1 **không cải thiện đáng kể** vì số mẫu ($\approx 13,900$) lớn hơn rất nhiều so với số đặc trưng (24): giới hạn của nhóm tuyến tính nằm ở **bias** (không biểu diễn được quan hệ phi tuyến), không phải variance.
 
-2. **Thời gian tính toán (Computational Efficiency):** Ridge, Lasso, CART huấn luyện gần như tức thì (dưới 1 giây). **XGBoost** vừa đạt hiệu năng dự đoán tốt nhất vừa chỉ mất 1.66 giây cho toàn bộ lưới tham số, nhanh hơn nhiều so với SVR (21.63 giây mà $R^2 = 0.9147$, thấp hơn) và Random Forest (7.60 giây, $R^2 = 0.9495$, đứng thứ hai).
+2. **Thời gian tính toán (Computational Efficiency):** Ridge, Lasso và CART huấn luyện rất nhanh (dưới 2 giây). **XGBoost** vừa đạt hiệu năng dự đoán tốt nhất vừa chỉ mất 9.76 giây cho toàn bộ lưới tham số, nhanh hơn nhiều so với SVR (169.99 giây mà $R^2 = 0.9147$, thấp hơn) và Random Forest (53.79 giây, $R^2 = 0.9495$, đứng thứ hai).
 
 3. **Sức mạnh dự đoán (Predictive Power):** Có sự phân hóa rõ giữa 3 nhóm: (i) **Nhóm Tuyến tính** ($R^2 \in [0.18, 0.74]$), (ii) **Nhóm Phi tuyến đơn lẻ** – kNN, SVR, CART ($R^2 \in [0.90, 0.92]$), và (iii) **Nhóm Kết hợp Cây (Ensemble)** ($R^2 \approx 0.95$). XGBoost giảm $57.5\%$ RMSE so với hồi quy tuyến tính đa biến. Khoảng cách hơn 20 điểm phần trăm $R^2$ giữa nhóm Tuyến tính và Ensemble cho thấy quan hệ giữa thời tiết, thời gian và nhu cầu thuê xe mang bản chất **phi tuyến** mà các đặc trưng $\sin/\cos$, `is_rush_hour` chưa đủ để tuyến tính hóa hoàn toàn. Sai số CV và sai số Test của các mô hình khá gần nhau, cho thấy kết quả ổn định.
 
@@ -722,10 +722,10 @@ Capping gần như không thay đổi kết quả của Linear Regression và Ad
 
 | Mô hình | Accuracy | Precision | Recall | F1-Score | ROC-AUC | Thời gian (s) |
 |:--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Logistic Regression | 90.51% | 89.54% | 91.22% | 0.9037 | 0.9655 | 0.01 |
-| Gaussian Naïve Bayes | 85.87% | 85.73% | 85.28% | 0.8550 | 0.9135 | 0.00 |
-| **SVC (Kernel RBF)** | **94.36%** | **94.54%** | **93.88%** | **0.9421** | **0.9874** | 5.37 |
-| CART Decision Tree | 92.17% | 90.93% | 93.29% | 0.9209 | 0.9677 | 0.03 |
+| Logistic Regression (Newton) | 90.48% | 89.53% | 91.17% | 0.9034 | 0.9655 | 0.10 |
+| Gaussian Naïve Bayes | 85.87% | 85.73% | 85.28% | 0.8550 | 0.9135 | 0.02 |
+| **SVC (Kernel RBF)** | **94.36%** | **94.54%** | **93.88%** | **0.9421** | **0.9874** | 18.17 |
+| CART Decision Tree | 92.17% | 90.93% | 93.29% | 0.9209 | 0.9677 | 0.06 |
 
 ![ROC-AUC và Confusion Matrix](../output/step3_models_03_classification_roc.png)
 *Hình 5.3: (a) Đường cong ROC của 4 mô hình phân lớp — SVC có diện tích lớn nhất ($AUC = 0.9874$). (b) Ma trận nhầm lẫn (Confusion Matrix) 2×2 của từng mô hình — SVC phân loại sai 196/3,476 mẫu (khoảng 92 dương tính giả và 104 âm tính giả).*
