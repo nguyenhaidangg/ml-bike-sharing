@@ -14,7 +14,7 @@
 ```text
 ml-bike-sharing/
 ├── data/
-│   ├── hour.csv, day.csv, Readme.txt          # Dữ liệu gốc từ UCI
+│   ├── hour.csv, Readme.txt                   # Dữ liệu gốc từ UCI
 │   ├── hour_cleaned.csv                       # Dữ liệu sau làm sạch và tạo 24 đặc trưng
 │   ├── X_train.csv, X_test.csv                # Tập đặc trưng chưa chuẩn hóa (80% Train / 20% Test)
 │   ├── X_train_scaled.csv, X_test_scaled.csv  # Tập đặc trưng chuẩn hóa StandardScaler (fit trên Train)
