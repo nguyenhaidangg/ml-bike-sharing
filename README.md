@@ -1,88 +1,68 @@
-# ĐỒ ÁN HỌC MÁY CƠ BẢN: DỰ ĐOÁN NHU CẦU XE ĐẠP CÔNG CỘNG
-**Môn học:** Học máy cơ bản (Mã lớp: `2611COMP171201`)  
-**Giảng viên hướng dẫn:** TS. Ngô Quốc Việt  
-**Tập dữ liệu:** [UCI Machine Learning Repository - Bike Sharing Dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset) (tệp `data/hour.csv` - 17,379 quan sát, 17 thuộc tính).
+# Đồ án Học máy cơ bản: Phân tích và dự đoán nhu cầu sử dụng xe đạp công cộng
+
+- **Môn học:** Học máy cơ bản (Mã lớp: `2611COMP171201`)
+- **Giảng viên hướng dẫn:** TS. Ngô Quốc Việt
+- **Sinh viên thực hiện:**
+  1. Nguyễn Mỹ Hạnh – `49.01.104.039`
+  2. Nguyễn Hải Đăng – `49.01.104.031`
+- **Bộ dữ liệu:** [UCI Bike Sharing Dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset) (`data/hour.csv` – 17,379 dòng, 17 cột, giai đoạn 2011–2012 tại Washington D.C.).
 
 ---
 
-## 1. Cấu trúc thư mục dự án
+## 1. Cấu trúc thư mục
 
 ```text
 ml-bike-sharing/
-├── data/                              # Dữ liệu gốc và dữ liệu sau xử lý
-│   ├── hour.csv                       # Dữ liệu theo giờ (17,379 dòng)
-│   ├── day.csv                        # Dữ liệu theo ngày
-│   └── Readme.txt                     # Mô tả dữ liệu từ UCI
-├── notebooks/                         # Sổ tay Jupyter Notebook theo từng giai đoạn
-│   ├── step1_eda.ipynb                # Giai đoạn 3: Khám phá & Trực quan hóa dữ liệu (Hoàn thành)
-│   ├── step2_prep.ipynb               # Giai đoạn 4: Tiền xử lý & Kỹ thuật đặc trưng (Đã xong Bước 15, 16)
-│   └── step3_models.ipynb             # Giai đoạn 5: Huấn luyện & Đánh giá mô hình (Sắp tới)
-├── output/                            # Chứa biểu đồ sắc nét 300 DPI xuất tự động
-│   ├── eda_1_histogram_log.png        # Histogram cnt gốc vs log1p(cnt)
-│   ├── eda_2_boxplot_outliers.png     # Boxplot ngoại lai theo 4 mùa
-│   ├── eda_3_time_trends.png          # Fever chart / Line chart theo 24 giờ
-│   ├── eda_4_scatter_heatmap.png      # Scatter plot & Heatmap đa cộng tuyến
-│   ├── eda_5a_weather_boxplot.png     # Boxplot loại thời tiết vs cnt
-│   ├── eda_5b_temp_scatter.png        # Scatter plot nhiệt độ vs cnt (r = +0.40)
-│   ├── eda_5c_hum_scatter.png         # Scatter plot độ ẩm vs cnt (r = -0.32)
-│   ├── eda_5d_windspeed_scatter.png   # Scatter plot tốc độ gió vs cnt (r = +0.09)
-│   ├── eda_5_weather_impact.png       # Biểu đồ ghép 2x2 tác động thời tiết
-│   ├── eda_6_time_weather_heatmap.png # Heatmap tương tác giờ x loại thời tiết
-│   └── prep_feature_selection.png     # Biểu đồ xếp hạng đặc trưng (ANOVA F-test vs Mutual Info)
-├── report/                            # Bản thảo báo cáo khoa học (cỡ chữ 13, $\le 25$ trang)
-│   └── bao_cao_do_an_hoc_may.md       # Báo cáo tổng hợp từ Trang 1 đến Trang 13 (Đang phát triển)
-├── .gitignore                         # Bỏ qua venv, cache, file rác
-├── requirements.txt                   # Danh sách thư viện cần thiết
-└── README.md                          # Hướng dẫn dự án
+├── data/
+│   ├── hour.csv, day.csv, Readme.txt          # Dữ liệu gốc từ UCI
+│   ├── hour_cleaned.csv                       # Dữ liệu sau làm sạch và tạo 24 đặc trưng
+│   ├── X_train.csv, X_test.csv                # Tập đặc trưng chưa chuẩn hóa (80% Train / 20% Test)
+│   ├── X_train_scaled.csv, X_test_scaled.csv  # Tập đặc trưng chuẩn hóa StandardScaler (fit trên Train)
+│   ├── y_train.csv, y_test.csv                # Biến mục tiêu cnt gốc
+│   └── y_train_capped.csv                     # Bản cắt trần IQR trên Train để kiểm chứng thực nghiệm
+├── notebooks/
+│   ├── step1_eda.ipynb                        # Kiểm tra chất lượng và khám phá dữ liệu (EDA)
+│   ├── step2_prep.ipynb                       # Làm sạch, tạo đặc trưng và chuẩn hóa chống rò rỉ
+│   └── step3_models.ipynb                     # Huấn luyện, tinh chỉnh và đánh giá các mô hình
+├── output/                                    # Biểu đồ 300 DPI (.png) và bảng tổng hợp model_comparison.csv
+├── report/
+│   └── bao_cao_do_an_hoc_may.md               # Bản thảo nội dung báo cáo đồ án
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
 ---
 
-## 2. Hướng dẫn cài đặt và chạy môi trường (Dành cho bạn cùng nhóm)
+## 2. Hướng dẫn cài đặt và chạy lại thực nghiệm
 
-### Bước 1: Clone repo về máy
-```bash
-git clone <URL_REPO_CUA_BAN>
-cd ml-bike-sharing
-```
-
-### Bước 2: Tạo môi trường ảo Python và kích hoạt
-- **Trên Windows (PowerShell):**
+### Bước 1: Tạo và kích hoạt môi trường ảo Python
+- **Windows (PowerShell):**
   ```powershell
   python -m venv venv
   .\venv\Scripts\activate
   ```
-- **Trên macOS / Linux:**
+- **macOS / Linux:**
   ```bash
   python3 -m venv venv
   source venv/bin/activate
   ```
 
-### Bước 3: Cài đặt các thư viện cần thiết
+### Bước 2: Cài đặt thư viện
 ```bash
 pip install -r requirements.txt
 ```
 
-### Bước 4: Chạy Notebook trong VS Code
-1. Mở thư mục dự án `ml-bike-sharing` bằng VS Code.
-2. Mở file `notebooks/step1_eda.ipynb`.
-3. Nhìn góc trên bên phải của file Notebook, chọn Kernel là **Python Environment: `.\venv`**.
-4. Bấm **Run All** để chạy toàn bộ các cell phân tích và tự động xuất ảnh ra `output/`.
+### Bước 3: Chạy các Jupyter Notebook theo thứ tự
+Mở thư mục dự án trong VS Code, chọn kernel `.\venv` và chạy lần lượt (`Run All`):
+1. `notebooks/step1_eda.ipynb`: kiểm tra dữ liệu theo nguyên tắc *Know Your Data* và xuất các biểu đồ khám phá vào `output/`.
+2. `notebooks/step2_prep.ipynb`: chia Train/Test trước các bước có học tham số, tạo 24 đặc trưng, chuẩn hóa và xuất các tệp CSV vào `data/`.
+3. `notebooks/step3_models.ipynb`: chạy các thí nghiệm đối chứng, hồi quy (5-Fold CV + Grid Search), đánh giá chia theo thời gian, phân lớp nhu cầu Cao/Thấp và xuất `output/model_comparison.csv`.
 
 ---
 
-## 3. Tiến độ hiện tại của dự án
+## 3. Tóm tắt kết quả chính
 
-* [x] **Giai đoạn 1 & 2 (Trang 1 – 10):** Đã biên soạn xong phần Mở đầu (Abstract, Introduction) và Cơ sở lý thuyết toán học (Related Methods: OLS, Ridge/Lasso, Sigmoid/Newton-Raphson, kNN, SVM Hinge Loss, Naïve Bayes Laplace, CART, Bagging vs Boosting).
-* [x] **Giai đoạn 3 (Trang 11 – 13):**
-  * Hoàn thành sổ tay khám phá dữ liệu `notebooks/step1_eda.ipynb`.
-  * Thực hành nguyên tắc *Know Your Data*: phát hiện chính xác **22 bản ghi $hum = 0$** (lỗi cảm biến ngày 10/03/2011).
-  * Kiểm tra phân phối lệch phải ($Mean > Median$), giải pháp $y' = \text{log1p}(y)$.
-  * Khảo sát ngoại lai bằng IQR: **478 điểm ngoại lai** (Mùa xuân 195, Mùa đông 112; Mùa đông có đỉnh kỷ lục 967 xe). Cảnh báo nguy cơ học vẹt (Overfitting) cho **AdaBoost**.
-  * Phát hiện quy luật 2 đỉnh giờ cao điểm (8h và 17-18h ngày đi làm) $\to$ tiền đề tạo biến `is_rush_hour`.
-  * Vạch trần hiện tượng Đa cộng tuyến giữa `temp` và `atemp` ($r \approx 0.99 \implies$ bắt buộc xóa `atemp`) và Rò rỉ dữ liệu ($cnt = casual + registered \implies$ xóa `casual`, `registered`).
-  * Xuất toàn bộ 4 biểu đồ chuẩn 300 DPI ra `output/` và tích hợp vào Báo cáo `report/bao_cao_do_an_hoc_may.md`.
-
-* [ ] **Giai đoạn 4 (Tiếp theo - Trang 14 – 16):** Tiền xử lý, Kỹ thuật đặc trưng ($\sin/\cos$, `is_rush_hour`, K-Means Clustering, PCA) và Chuẩn hóa (Zero Data Leakage) trong `notebooks/step2_prep.ipynb`.
-* [ ] **Giai đoạn 5 (Trang 17 – 23):** Thực nghiệm huấn luyện và đánh giá 11 mô hình trong `notebooks/step3_models.ipynb`.
-* [ ] **Giai đoạn 6 (Trang 24 – 25):** Kết luận, Tài liệu tham khảo và xuất 01 file PDF hoàn chỉnh.
+- **Hồi quy (chia ngẫu nhiên 80/20):** Mô hình **XGBoost** đạt kết quả tốt nhất trong 9 cấu hình khảo sát với `RMSE = 38.27` xe/giờ, `MAE = 23.25` xe/giờ và `R² = 0.9538`.
+- **Hồi quy (chia theo trình tự thời gian 80% đầu / 20% cuối):** **XGBoost** tiếp tục dẫn đầu với `RMSE = 70.83` xe/giờ và `R² = 0.8968`.
+- **Phân lớp nhu cầu Cao/Thấp (ngưỡng trung vị tập Train = 143 xe/giờ):** **SVC (nhân RBF)** đạt kết quả cao nhất trong 6 mô hình phân lớp với `Accuracy = 94.36%`, `F1-score = 0.9421` và `ROC-AUC = 0.9874`.
